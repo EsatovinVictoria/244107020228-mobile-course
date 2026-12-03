@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/monitoring_service.dart';
 import '../data/prefs.dart';
+
+final monitoringServiceProvider = Provider<MonitoringReporter>(
+  (ref) => MonitoringService.instance,
+);
 
 final prefsRepositoryProvider = Provider((ref) => PrefsRepository());
 
@@ -57,6 +62,61 @@ class SettingsPage extends ConsumerWidget {
               loading: () => const Text('Memuat...'),
               error: (error, _) => Text('Error: $error'),
               data: (value) => Text(value ?? 'Belum ada data'),
+            ),
+          ),
+          const Divider(),
+          const ListTile(
+            title: Text('Beta Telemetry & Monitoring'),
+            subtitle: Text('Versi kandidat beta 1.2.0+3 (non-sensitif)'),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            child: FilledButton.icon(
+              key: const Key('send_analytics_event_button'),
+              onPressed: () async {
+                final monitoring = ref.read(monitoringServiceProvider);
+                await monitoring.logBetaFeedbackSent('settings');
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context)
+                    ..clearSnackBars()
+                    ..showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Event Analytics beta_feedback_sent telah dikirim.',
+                        ),
+                      ),
+                    );
+                }
+              },
+              icon: const Icon(Icons.analytics_outlined),
+              label: const Text('Kirim Event Analytics Uji'),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            child: OutlinedButton.icon(
+              key: const Key('send_crashlytics_nonfatal_button'),
+              onPressed: () async {
+                final monitoring = ref.read(monitoringServiceProvider);
+                await monitoring.recordNonFatalError(
+                  StateError('Non-fatal beta verification error'),
+                  StackTrace.current,
+                  reason: 'Verifikasi Crashlytics beta 1.2.0+3',
+                );
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context)
+                    ..clearSnackBars()
+                    ..showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Laporan non-fatal Crashlytics telah dikirim.',
+                        ),
+                      ),
+                    );
+                }
+              },
+              icon: const Icon(Icons.bug_report_outlined),
+              label: const Text('Kirim Non-Fatal Error Uji'),
             ),
           ),
         ],
