@@ -87,13 +87,35 @@ Pengujian mencakup 3 test baru pada test/monitoring_service_test.dart yang memve
 
 ---
 
-## Status Distribusi, Laporan Rilis, dan Keterbatasan Layanan
+## Bukti Distribusi Beta dan Monitoring Firebase
 
 Laporan lengkap kandidat rilis, skenario distribusi, keputusan rilis, dan prosedur sanitasi log AI didokumentasikan pada docs/release-report.md.
 
-- Jalur distribusi privat: Firebase App Distribution (karena akun Google Play Console berbayar tidak tersedia).
-- Aktivasi plugin Gradle (com.google.gms.google-services dan com.google.firebase.crashlytics) pada android/app/build.gradle.kts dibuat kondisional berdasarkan keberadaan berkas google-services.json agar pipeline GitHub Actions CI tetap hijau tanpa menyimpan berkas konfigurasi sensitif di repositori.
-- Tidak ada bukti dashboard Firebase atau bukti instalasi perangkat yang dibuat-buat; verifikasi dashboard nyata dilakukan pada akun Firebase dan perangkat Android uji milik pengembang.
+Ringkasan hasil pengujian nyata pada Firebase Console (3 Desember 2026):
+- Jalur distribusi privat: Firebase App Distribution untuk rilis 1.2.0 (3) (app-release.apk dan app-release.aab 52.7 MB dibangun lokal dengan google-services.json aktif).
+- Metrik Crashlytics rilis 1.2.0 (3): 2 active users, Crash-free users 100%, Crash-free sessions 100%, 0 fatal crash, 0 ANR.
+- Verifikasi non-fatal Crashlytics: 1 laporan non-fatal berhasil terekam pada package:week5_offline_notes/pages/settings_page.dart:103 dengan pesan Bad state: Non-fatal beta verification error pada versi 1.2.0.
+- Event Analytics beta_feedback_sent telah dipicu dari perangkat uji dengan parameter non-sensitif screen_name (menunggu agregasi rekap harian Analytics).
+
+### 1. Unggah Rilis Beta 1.2.0 (3) di Firebase App Distribution (uploadFirebase.png)
+
+![Unggah Rilis Beta di Firebase App Distribution](screenshots/uploadFirebase.png)
+
+### 2. Pengisian Catatan Rilis Beta (releaseNotes.png)
+
+![Catatan Rilis Beta 1.2.0+3](screenshots/releaseNotes.png)
+
+### 3. Status Distribusi dan Automated Test Results (firebaseDistribution.png)
+
+![Detail Distribusi Firebase App Distribution](screenshots/firebaseDistribution.png)
+
+### 4. Dashboard Crashlytics: 100% Crash-Free Users pada Rilis 1.2.0 (3) (crahslytics.png)
+
+![Dashboard Crashlytics 100% Crash-Free](screenshots/crahslytics.png)
+
+### 5. Verifikasi Laporan Non-Fatal Error di Crashlytics (crashlytics2.png)
+
+![Verifikasi Non-Fatal Error di Crashlytics](screenshots/crashlytics2.png)
 
 ---
 

@@ -28,14 +28,22 @@ Implementasi berada pada lib/core/monitoring_service.dart dan terhubung pada lib
 
 ---
 
-## 3. Distribusi Beta dan Status Verifikasi Perangkat
+## 3. Distribusi Beta dan Hasil Verifikasi Perangkat
 
 - Jalur Distribusi Pilihan: Firebase App Distribution (alternatif privat resmi ketika akun Google Play Console berbayar belum tersedia).
-- Status Saat Ini: Menunggu penambahan google-services.json dari Firebase Console milik pengguna dan pengunggahan artefak AAB/APK beta 1.2.0+3 ke Firebase App Distribution serta pengujian langsung pada perangkat Android.
+- Bukti Distribusi Nyata (3 Desember 2026, 10:46:34 UTC+7):
+  - Artefak app-release.apk versi 1.2.0 (3) berhasil diunggah ke Firebase App Distribution (screenshots/uploadFirebase.png).
+  - Catatan rilis Beta 1.2.0+3 - Verifikasi Crashlytics & Analytics. berhasil disimpan (screenshots/releaseNotes.png).
+  - Automated test results pada Medium Phone, API 30 berjalan pada track rilis 1.2.0 (3) (screenshots/firebaseDistribution.png).
+- Hasil Verifikasi Telemetry pada Perangkat Android:
+  - Firebase Crashlytics (screenshots/crahslytics.png dan screenshots/crashlytics2.png):
+    - Versi terdeteksi: Latest release 1.2.0 (3) dengan 2 active users.
+    - Crash-free users: 100% dan Crash-free sessions: 100% (0 fatal crash, 0 ANR).
+    - Non-fatal issue terverifikasi masuk: Non-fatal | SettingsPage | package:week5_offline_notes/pages/settings_page.dart:103 dengan pesan Bad state: Non-fatal beta verification error (1 event, 1 user, versi 1.2.0).
+  - Firebase Analytics: Event beta_feedback_sent telah dipicu dari tombol uji pada SettingsPage dengan parameter screen_name non-sensitif (menunggu agregasi rekap harian pada tab Analytics Events).
 - Catatan Keterbatasan Akses Layanan:
-  - Akun Google Play Console berbayar tidak digunakan; distribusi beta terbatas diarahkan melalui Firebase App Distribution.
-  - File google-services.json tidak disimpan di repositori Git demi keamanan konfigurasi, dan plugin Gradle Google Services / Crashlytics dikonfigurasi aktif otomatis ketika google-services.json tersedia secara lokal.
-  - Tidak ada bukti dashboard Firebase atau hasil instalasi perangkat yang dibuat-buat; tangkapan layar nyata akan ditambahkan setelah pengujian perangkat selesai dilakukan.
+  - Akun Google Play Console berbayar tidak digunakan; distribusi beta dilakukan melalui Firebase App Distribution.
+  - File google-services.json dikecualikan dari Git melalui .gitignore demi keamanan konfigurasi.
 
 ---
 
@@ -44,15 +52,15 @@ Implementasi berada pada lib/core/monitoring_service.dart dan terhubung pada lib
 ### Temuan & Dampak
 - Temuan 1 (Konfigurasi Gradle di CI): Menerapkan plugin com.google.gms.google-services tanpa berkas google-services.json menyebabkan build CI gagal. Dampak: pipeline CI/CD terblokir. Solusi: aktivasi plugin kondisional di android/app/build.gradle.kts ketika google-services.json tersedia.
 - Temuan 2 (Stabilitas Unit Test tanpa Firebase): Pemanggilan FirebaseAnalytics / FirebaseCrashlytics tanpa inisialisasi Firebase memicu exception pada test suite. Dampak: test gagal di lingkungan non-perangkat. Solusi: lapisan abstraksi MonitoringReporter dan pengecekan status isInitialized.
+- Temuan 3 (Filter Default Crashlytics): Dashboard Crashlytics secara default hanya memfilter Event type = Crashes (fatal) sehingga laporan non-fatal tidak langsung terlihat sebelum filter diubah ke semua event atau Non-fatals.
 
 ### Keputusan Rilis
-- Keputusan Sementara: Tahan perluasan rilis (Hold broader rollout) sampai verifikasi instalasi beta pada perangkat Android, konfirmasi event beta_feedback_sent di Analytics, dan verifikasi laporan non-fatal di dashboard Crashlytics selesai dibuktikan dengan tangkapan layar nyata.
+- Keputusan: Lanjutkan tahap pengujian internal (Proceed with limited beta) dengan pemantauan lanjutan pada tab Analytics Events; belum diperluas ke produksi publik hingga konfigurasi release signing keystore produksi diterapkan dan masa pemantauan 24 jam tetap 100% crash-free.
 
 ### Langkah Berikutnya
-1. Unduh google-services.json dari Firebase Console dan letakkan pada 05-week-5-local-storage-offline-first/android/app/google-services.json.
-2. Bangun AAB/APK beta 1.2.0+3 dan unggah ke Firebase App Distribution untuk tester internal.
-3. Jalankan uji event Analytics & non-fatal Crashlytics di perangkat Android melalui menu Pengaturan.
-4. Dokumentasikan bukti screenshot nyata ke 14-week-14-deployment-monitoring/screenshots/ dan perbarui status keputusan rilis.
+1. Memantau agregasi event beta_feedback_sent pada Firebase Analytics selama 24 jam ke depan.
+2. Menyiapkan keystore produksi yang disimpan aman di GitHub Actions Secrets untuk menggantikan debug signing sebelum distribusi Google Play.
+3. Melakukan pembaruan nomor build (1.2.1+4) apabila terdapat perbaikan dari umpan balik tester.
 
 ---
 
