@@ -115,6 +115,12 @@ class NotesPage extends ConsumerWidget {
               context,
             ).push(MaterialPageRoute(builder: (context) => const PostsPage())),
           ),
+          IconButton(
+            key: const Key('open_settings_button'),
+            tooltip: 'Pengaturan & Telemetry',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => context.push('/settings'),
+          ),
         ],
       ),
       body: Column(

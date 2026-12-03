@@ -4,6 +4,7 @@ import 'features/chat_screen.dart';
 import 'features/multimodal_screen.dart';
 import 'pages/note_detail_page.dart';
 import 'pages/notes_page.dart';
+import 'pages/settings_page.dart';
 
 final router = GoRouter(
   routes: [
@@ -11,6 +12,12 @@ final router = GoRouter(
       path: '/',
       builder: (context, state) {
         return const NotesPage();
+      },
+    ),
+    GoRoute(
+      path: '/settings',
+      builder: (context, state) {
+        return const SettingsPage();
       },
     ),
     GoRoute(

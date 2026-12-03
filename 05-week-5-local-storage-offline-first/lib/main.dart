@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/monitoring_service.dart';
 import 'data/prefs.dart';
 import 'pages/settings_page.dart';
 import 'router.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  await MonitoringService.instance.initialize();
 
   final prefs = PrefsRepository();
   await prefs.markOpenedNow();
