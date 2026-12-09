@@ -29,6 +29,11 @@ class AiService {
     return url;
   }
 
+  static Map<String, String> _authHeaders(String apiKey) => {
+    'Content-Type': 'application/json',
+    'x-goog-api-key': apiKey,
+  };
+
   Future<String> ask(String question) async {
     final apiKey = await _storage.read(key: 'ai_api_key');
     if (apiKey == null || apiKey.isEmpty) {
@@ -36,8 +41,8 @@ class AiService {
     }
 
     final response = await _client.post(
-      Uri.parse('$_apiUrl?key=$apiKey'),
-      headers: {'Content-Type': 'application/json'},
+      Uri.parse(_apiUrl),
+      headers: _authHeaders(apiKey),
       body: jsonEncode({
         'contents': [
           {
@@ -67,11 +72,8 @@ class AiService {
         ? _apiUrl.replaceFirst('generateContent', 'streamGenerateContent')
         : _apiUrl;
 
-    final request = http.Request(
-      'POST',
-      Uri.parse('$streamUrl?alt=sse&key=$apiKey'),
-    );
-    request.headers['Content-Type'] = 'application/json';
+    final request = http.Request('POST', Uri.parse('$streamUrl?alt=sse'));
+    request.headers.addAll(_authHeaders(apiKey));
     request.body = jsonEncode({
       'contents': [
         {
@@ -206,8 +208,8 @@ class AiService {
     };
 
     final response = await _client.post(
-      Uri.parse('$_apiUrl?key=$apiKey'),
-      headers: {'Content-Type': 'application/json'},
+      Uri.parse(_apiUrl),
+      headers: _authHeaders(apiKey),
       body: jsonEncode(requestBody),
     );
 
