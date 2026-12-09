@@ -36,13 +36,14 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed .
       - run: flutter analyze --fatal-infos
       - run: flutter test --coverage
-      - run: flutter build apk --release
-      - run: flutter build appbundle --release
+      - run: flutter build apk --release --obfuscate --split-debug-info=build/symbols
+      - run: flutter build appbundle --release --obfuscate --split-debug-info=build/symbols
       - uses: actions/upload-artifact@v4
         with:
           name: android-builds
           path: |
             05-week-5-local-storage-offline-first/build/app/outputs/flutter-apk/app-release.apk
             05-week-5-local-storage-offline-first/build/app/outputs/bundle/release/app-release.aab
+            05-week-5-local-storage-offline-first/build/symbols
           if-no-files-found: error
           retention-days: 7

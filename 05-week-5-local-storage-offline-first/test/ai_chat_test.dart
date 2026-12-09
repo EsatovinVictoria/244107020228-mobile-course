@@ -84,7 +84,9 @@ void main() {
     test('ask mengembalikan teks respon saat status code 200', () async {
       final storage = FakeSecureStorage({'ai_api_key': 'test-gemini-key'});
       final mockClient = MockClient((request) async {
-        expect(request.url.queryParameters['key'], 'test-gemini-key');
+        expect(request.headers['x-goog-api-key'], 'test-gemini-key');
+        expect(request.url.queryParameters.containsKey('key'), isFalse);
+        expect(request.url.toString().contains('test-gemini-key'), isFalse);
         final body = jsonDecode(request.body);
         expect(body['contents'][0]['parts'][0]['text'], 'Jelaskan SQLite');
 

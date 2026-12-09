@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
-Dio createDio() {
+Dio createDio({bool enableLogging = kDebugMode}) {
   final dio = Dio(
     BaseOptions(
       baseUrl: 'https://jsonplaceholder.typicode.com',
@@ -11,7 +12,11 @@ Dio createDio() {
     ),
   );
 
-  dio.interceptors.add(LogInterceptor(requestBody: true, responseBody: false));
+  if (enableLogging) {
+    dio.interceptors.add(
+      LogInterceptor(requestBody: false, responseBody: false),
+    );
+  }
 
   return dio;
 }
